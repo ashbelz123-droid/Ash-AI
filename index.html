@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ash Smart Reply</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- App Icon -->
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAArUlEQVR4Xu3RMQ0AMAwDsPz/6V0YBzUoM2gRZc+YkQAAAAAAAAAAAPCqgB6kYwA1kB8B2wJcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBb4Ak8hCBdGQH2RAAAAAElFTkSuQmCC">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="data:application/manifest+json,{
+  &quot;name&quot;:&quot;Ash Smart Reply&quot;,
+  &quot;short_name&quot;:&quot;AshReply&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#0b141a&quot;,
+  &quot;theme_color&quot;:&quot;#0b141a&quot;,
+  &quot;icons&quot;:[{
+    &quot;src&quot;:&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAArUlEQVR4Xu3RMQ0AMAwDsPz/6V0YBzUoM2gRZc+YkQAAAAAAAAAAAPCqgB6kYwA1kB8B2wJcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBawFcBb4Ak8hCBdGQH2RAAAAAElFTkSuQmCC&quot;,
+    &quot;sizes&quot;:&quot;192x192&quot;,
+    &quot;type&quot;:&quot;image/png&quot;
+  }]
+}">
+
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b141a;color:#fff;display:flex;flex-direction:column;height:100vh;}
+header{background:#202c33;padding:12px;text-align:center;font-weight:bold;font-size:18px;}
+#installBtn{display:none;background:#00a884;margin:8px;padding:10px;border-radius:8px;text-align:center;cursor:pointer;font-weight:bold;}
+#chat{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;position:relative;}
+.bubble{max-width:80%;padding:10px;margin:6px 0;border-radius:10px;word-wrap:break-word;}
+.user{background:#005c4b;align-self:flex-end;}
+.ai{background:#1f2c33;align-self:flex-start;}
+footer{display:flex;padding:10px;background:#202c33;}
+input{flex:1;padding:10px;border-radius:20px;border:none;outline:none;}
+button{margin-left:8px;padding:10px 14px;border:none;border-radius:50%;background:#00a884;color:#fff;font-size:16px;}
+#modeSelect{margin:8px;width:calc(100% - 16px);padding:6px;border-radius:8px;border:none;outline:none;background:#1f2c33;color:#fff;font-weight:bold;}
+#watermark{position:absolute;bottom:2px;right:5px;font-size:10px;color:#555;}
+</style>
+</head>
+
+<body>
+<header>Ash Smart Reply</header>
+<div id="installBtn">➕ Add Ash Smart Reply to Home Screen</div>
+
+<select id="modeSelect">
+<option value="playful">😄 Playful</option>
+<option value="confident">😎 Confident</option>
+<option value="cold">❄️ Cold</option>
+</select>
+
+<div id="chat"><div id="watermark">Created by AshBelz</div></div>
+
+<footer>
+<input id="msg" placeholder="Paste her message…" />
+<button onclick="send()">➤</button>
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const memory=[];
+const modeSelect=document.getElementById("modeSelect");
+const watermark=document.getElementById("watermark");
+
+function add(text,cls){
+  const d=document.createElement("div");
+  d.className="bubble "+cls;
+  d.textContent=text;
+  chat.insertBefore(d,watermark);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+// --- Smart Reply Function ---
+function smartReply(text){
+  memory.push(text.toLowerCase());
+  if(memory.length>10) memory.shift(); // remember last 10 messages
+  const combined = memory.join(" ");
+  const mode = modeSelect.value;
+
+  const playfulReplies = [
+    "Haha 😄 tell me more!",
+    "Interesting 😏 go on…",
+    "😄 Really?",
+    "😏 I like that!"
+  ];
+  const confidentReplies = [
+    "Hmm 😎 keep going…",
+    "Ah 😎 I see.",
+    "Bold 😎 tell me more.",
+    "😎 Interesting!"
+  ];
+  const coldReplies = [
+    "Hmm ❄️ I see.",
+    "😏",
+    "❄️ Maybe.",
+    "😐 Tell me."
+  ];
+
+  // --- Keyword Matching ---
+  if(mode==="playful"){
+    if(/hey|hi|hello/.test(combined)) return "Hey 😏 finally you texted! What’s up?";
+    if(/lol|😂|🤣/.test(combined)) return "Haha 😄 love that laugh!";
+    if(/bored/.test(combined)) return "Bored? 😏 risky word… tell me more!";
+    if(/miss/.test(combined)) return "Hmm 😌 missing me already?";
+    if(/love|like/.test(combined)) return "Aww 😎 feelings showing…";
+    if(/how are you|hru/.test(combined)) return "I'm good 😄 what about you?";
+    return playfulReplies[Math.floor(Math.random()*playfulReplies.length)];
+  }
+
+  if(mode==="confident"){
+    if(/hey|hi|hello/.test(combined)) return "Hmm 😎 starting simple… I like confidence. Go on.";
+    if(/lol|😂|🤣/.test(combined)) return "Haha 😏 I like your energy.";
+    if(/bored/.test(combined)) return "Bored? 😎 I got this…";
+    if(/miss/.test(combined)) return "Careful 😎 say things like that…";
+    if(/love|like/.test(combined)) return "Ah 😎 feelings… I like it.";
+    if(/how are you|hru/.test(combined)) return "I'm fine 😎 and you?";
+    return confidentReplies[Math.floor(Math.random()*confidentReplies.length)];
+  }
+
+  if(mode==="cold"){
+    if(/hey|hi|hello/.test(combined)) return "Hmm ❄️ I see.";
+    if(/lol|😂|🤣/.test(combined)) return "😏";
+    if(/bored/.test(combined)) return "Bored? ❄️ I’ll decide what’s fun.";
+    if(/miss/.test(combined)) return "Hmm ❄️ maybe.";
+    if(/love|like/.test(combined)) return "😎";
+    if(/how are you|hru/.test(combined)) return "😐";
+    return coldReplies[Math.floor(Math.random()*coldReplies.length)];
+  }
+
+  return "Hmm 😎 tell me more…";
+}
+
+// --- Send function ---
+function send(){
+  const v = msg.value.trim();
+  if(!v) return;
+  add(v,"user");
+  msg.value="";
+  setTimeout(()=>add(smartReply(v),"ai"),600);
+}
+
+// --- Install prompt ---
+let deferredPrompt;
+const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  installBtn.style.display="block";
+});
+installBtn.onclick=async()=>{
+  installBtn.style.display="none";
+  await deferredPrompt.prompt();
+};
+</script>
+</body>
+</html>
